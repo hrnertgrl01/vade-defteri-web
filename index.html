@@ -1,0 +1,881 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vade Defteri — Kredi, Senet ve Fatura Ödeme Planı Takip Uygulaması</title>
+  <meta name="description" content="Vade Defteri; banka PDF ödeme planlarını, senetleri ve faturaları yalnızca iPhone'unuzda okuyup Apple Takvim ve hatırlatıcılara ekleyen, sunucusuz ve gizlilik odaklı iOS 26+ takip uygulamasıdır.">
+  <meta name="robots" content="index, follow">
+  <meta property="og:title" content="Vade Defteri — Kredi, Senet ve Fatura Takip">
+  <meta property="og:description" content="Banka PDF ödeme planınızı yalnızca iPhone'unuzda okuyun, onaylayın ve Apple Takvim'e ekleyin. Sunucu yok, veri toplama yok.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="tr_TR">
+  <meta name="theme-color" content="#121416">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "Vade Defteri",
+        "operatingSystem": "iOS 26+",
+        "applicationCategory": "FinanceApplication",
+        "inLanguage": "tr",
+        "description": "Kredi PDF ödeme planı, senet ve fatura takibini yalnızca iPhone'unuzda yapan, Apple Takvim ve Anımsatıcılar entegrasyonlu, üçüncü taraf sunucu kullanmayan ödeme takip uygulaması.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "TRY"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Kredi ödeme günü hafta sonuna denk gelirse ne olur?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Türkiye'deki bankalar Cumartesi veya Pazar gününe denk gelen taksit vadelerini genellikle takip eden ilk iş gününe (Pazartesi) taşır. Vade Defteri'nde sabit taksit planı oluştururken 'Hafta sonunu Pazartesi'ye taşı' seçeneğini açabilir, banka PDF'inizdeki gerçek tarihleri ise birebir koruyabilirsiniz."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Verilerim bir sunucuya gönderiliyor mu?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Hayır. Vade Defteri'nde üçüncü taraf sunucu, API, reklam veya analitik araçları yoktur. Belge okuma, depolama ve isteğe bağlı yedek şifreleme tamamen kendi iPhone'unuzda çalışır."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Fotoğraf yerine neden PDF ödeme planı öneriliyor?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Banka mobil veya internet şubesinden indirilen PDF dosyalarındaki metin doğrudan dijital olarak okunduğu için çok sayfalı planlarda bile yüksek doğruluk sağlar. Bulanık veya eksik okunan fotoğraflarda uygulama yanlış vade tarihi üretmemek için tahminde bulunmaz ve PDF yüklemenizi önerir."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Ücretsiz ve Premium sürüm arasındaki fark nedir?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Ücretsiz sürümde 1 kredi veya ödeme planı, temel takip, takvim etkinlikleri ve hatırlatıcılar bulunur. Premium abonelik ile çoklu kredi/senet/fatura takibi, banka bazlı özetler, gecikme istatistikleri ve şifreli iCloud Drive yedekleme açılır."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #121416;
+      --surface: #1A1D20;
+      --raised: #22262B;
+      --border: #2E343B;
+      --paper: #EDE6D6;
+      --muted: #A6A296;
+      --steel: #B3BFCC;
+      --overdue: #E06157;
+      --radius: 14px;
+      --max: 960px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--paper);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--steel); text-decoration: none; }
+    a:hover, a:focus-visible { text-decoration: underline; outline: none; }
+
+    .container {
+      width: 100%;
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(18, 20, 22, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 60px;
+      flex-wrap: wrap;
+      padding: 8px 0;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--paper);
+      letter-spacing: -0.01em;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--raised);
+      border: 1px solid var(--steel);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--paper);
+    }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 0.92rem;
+    }
+
+    nav a { color: var(--muted); }
+    nav a:hover { color: var(--paper); text-decoration: none; }
+
+    main { padding-bottom: 48px; }
+    section { padding: 48px 0; border-bottom: 1px solid var(--border); }
+    section:last-of-type { border-bottom: none; }
+
+    .hero { padding: 64px 0 52px; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--steel);
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin: 0 0 16px;
+      font-size: clamp(2rem, 4.6vw, 3rem);
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      color: var(--paper);
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: clamp(1.4rem, 2.8vw, 1.85rem);
+      letter-spacing: -0.02em;
+      color: var(--paper);
+    }
+
+    h3 {
+      margin: 0 0 8px;
+      font-size: 1.05rem;
+      color: var(--paper);
+    }
+
+    .lead {
+      max-width: 68ch;
+      color: var(--muted);
+      font-size: 1.06rem;
+      margin: 0 0 28px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--steel);
+      color: var(--bg);
+    }
+    .btn-primary:hover { opacity: 0.92; text-decoration: none; }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--paper);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover { border-color: var(--steel); text-decoration: none; }
+
+    .btn-danger {
+      background: transparent;
+      color: var(--overdue);
+      border: 1px solid var(--border);
+      min-height: 36px;
+      padding: 6px 10px;
+      font-size: 0.85rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-top: 24px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px;
+      margin-top: 24px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--steel);
+      color: var(--bg);
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    input[type="number"], input[type="date"] {
+      width: 100%;
+      min-height: 42px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--raised);
+      color: var(--paper);
+      font-size: 0.95rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input:focus-visible {
+      outline: 2px solid var(--steel);
+      outline-offset: 1px;
+    }
+
+    .check-row {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+      color: var(--paper);
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .check-row input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--steel);
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .metric {
+      background: var(--raised);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .metric span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .metric strong {
+      display: block;
+      margin-top: 4px;
+      font-size: 1.05rem;
+      color: var(--paper);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .note-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--raised);
+      border: 1px solid rgba(224, 97, 87, 0.45);
+      color: var(--paper);
+      font-size: 0.85rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th, td {
+      padding: 9px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th {
+      background: var(--raised);
+      color: var(--steel);
+      font-weight: 600;
+    }
+
+    td.num, th.num { text-align: right; }
+    tr:last-child td { border-bottom: none; }
+
+    details {
+      margin-top: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    summary {
+      cursor: pointer;
+      color: var(--steel);
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    details p {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .avg-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 8px;
+      align-items: end;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 520px) {
+      .avg-row { grid-template-columns: 1fr 1fr; }
+      .avg-row button { grid-column: span 2; }
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0 40px;
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-start;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .disclaimer {
+      max-width: 72ch;
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="index.html" aria-label="Vade Defteri Ana Sayfa">
+        <span class="brand-mark" aria-hidden="true">V</span>
+        <span>Vade Defteri</span>
+      </a>
+      <nav aria-label="Ana menü">
+        <a href="#ozellikler">Özellikler</a>
+        <a href="#hesaplayicilar">Hesaplayıcılar</a>
+        <a href="#sss">SSS</a>
+        <a href="privacy.html">Gizlilik</a>
+        <a href="support.html">Destek</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="badge">iOS 26+ · Yalnızca iPhone'unuzda çalışır · Veri toplama yok</div>
+      <h1>Kredi, Senet ve Fatura Ödemeleriniz Tek Defterde.</h1>
+      <p class="lead">
+        Banka PDF ödeme planınızı, senedinizi veya faturanızı ekleyin. Vade Defteri belgelerinizi üçüncü taraf sunuculara göndermeden doğrudan iPhone'unuzda okur, onayınızla Apple Takvim ve Anımsatıcılar'a işler.
+      </p>
+      <div class="actions">
+        <a class="btn btn-primary" href="#hesaplayicilar">Ücretsiz Hesaplayıcıları Kullan</a>
+        <a class="btn btn-secondary" href="privacy.html">Gizlilik Garantisi</a>
+      </div>
+    </section>
+
+    <section aria-labelledby="nasil-baslik">
+      <h2 id="nasil-baslik">3 Adımda Düzenli Ödeme Takibi</h2>
+      <div class="grid-3">
+        <article class="card">
+          <div class="step-num">1</div>
+          <h3>Belgenizi Ekleyin</h3>
+          <p>En yüksek doğruluk için banka PDF ödeme planınızı seçin. Net ekran görüntüsü, fatura veya tek sayfa senetler için fotoğraf ve kamera da desteklenir.</p>
+        </article>
+        <article class="card">
+          <div class="step-num">2</div>
+          <h3>Telefonunuzda Okunur</h3>
+          <p>Tutar, faiz/kâr oranı, taksit sayısı ve vade tarihleri tamamen cihaz içinde ayrıştırılır. Eksik veya bulanık fotoğraflarda tahmin üretilmez.</p>
+        </article>
+        <article class="card">
+          <div class="step-num">3</div>
+          <h3>Kontrol Edip Onaylayın</h3>
+          <p>Her alanı düzenleyebilirsiniz; siz onaylamadan hiçbir taksit takvime veya bildirimlere yazılmaz. Hafta sonu kaydırması isteğe bağlıdır.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="ozellikler" aria-labelledby="ozellikler-baslik">
+      <h2 id="ozellikler-baslik">Öne Çıkan Özellikler</h2>
+      <div class="grid-2">
+        <article class="card">
+          <h3>PDF ve Belge Okuma (Sıfır Sunucu)</h3>
+          <p>Belgeleriniz internete gönderilmez ve hiçbir bulut servisinde saklanmaz. Tüm işlem kendi iPhone'unuzda tamamlanır; bulanık görsellerde kalite kapısı yanlış tarih oluşmasını önler.</p>
+        </article>
+        <article class="card">
+          <h3>Apple Takvim, Anımsatıcılar ve Widget</h3>
+          <p>Onayladığınız her taksit için tutar ve kredi adı içeren alarmlı takvim etkinliği oluşturulur. Ödendi veya ertelendi durumları takvimle ve ana ekran widget'ıyla eşzamanlı güncellenir.</p>
+        </article>
+        <article class="card">
+          <h3>Çoklu Para Birimi ve Banka Özeti</h3>
+          <p>TRY, USD, EUR ve GBP cinsinden ödemelerinizi tek ekranda izleyin; aynı bankadan birden fazla krediyi gruplanmış olarak görüntüleyin ve geciken ödemeleri net biçimde ayırt edin.</p>
+        </article>
+        <article class="card">
+          <h3>Face ID Kilidi ve Şifreli Yedekleme</h3>
+          <p>İsteğe bağlı Face ID / Touch ID kilidiyle kayıtlarınızı koruyun. Premium sürümde yedeklerinizi kendi iCloud Drive'ınıza güçlü parolayla şifrelenmiş olarak kaydedebilirsiniz.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="hesaplayicilar" aria-labelledby="hesap-baslik">
+      <h2 id="hesap-baslik">Ücretsiz Hesaplayıcılar (Tarayıcınızda Çalışır)</h2>
+      <p class="lead">Aşağıdaki araçlar tamamen tarayıcınızda hesaplama yapar; girdiğiniz tutar ve tarihler hiçbir sunucuya gönderilmez.</p>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Kredi Ödeme Planı Hesaplayıcı</h3>
+          <p>Sabit taksitli kredi için aylık taksit tutarını ve tam ödeme planını görün.</p>
+          <div class="form-grid">
+            <label>Kredi Tutarı (TL)
+              <input id="loan-principal" type="number" min="1" step="100" value="250000">
+            </label>
+            <label>Aylık Oran (%)
+              <input id="loan-rate" type="number" min="0" max="100" step="0.01" value="3.19">
+            </label>
+            <label>Taksit Sayısı (Ay)
+              <input id="loan-count" type="number" min="1" max="240" step="1" value="12">
+            </label>
+            <label>İlk Taksit Tarihi
+              <input id="loan-first-date" type="date">
+            </label>
+          </div>
+          <label class="check-row">
+            <input id="loan-shift-weekend" type="checkbox" checked>
+            <span>Hafta sonunu Pazartesi'ye taşı</span>
+          </label>
+          <div class="metrics" aria-live="polite">
+            <div class="metric"><span>Aylık Taksit</span><strong id="loan-monthly">—</strong></div>
+            <div class="metric"><span>Toplam Geri Ödeme</span><strong id="loan-total">—</strong></div>
+            <div class="metric"><span>Toplam Faiz / Maliyet</span><strong id="loan-interest">—</strong></div>
+          </div>
+          <details>
+            <summary>Ödeme Planı Tablosunu Göster</summary>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Vade Tarihi</th>
+                    <th class="num">Taksit</th>
+                    <th class="num">Anapara</th>
+                    <th class="num">Faiz</th>
+                    <th class="num">Kalan</th>
+                  </tr>
+                </thead>
+                <tbody id="loan-schedule-body"></tbody>
+              </table>
+            </div>
+          </details>
+        </div>
+
+        <div class="card">
+          <h3>Ortalama Vade Hesaplayıcı</h3>
+          <p>Çek, senet ve faturalarınız için tutar ağırlıklı ortalama vade tarihini hesaplayın.</p>
+          <div id="avg-rows" style="margin-top: 14px;"></div>
+          <div class="actions" style="margin-top: 8px;">
+            <button type="button" class="btn btn-secondary" id="avg-add">+ Satır Ekle</button>
+          </div>
+          <div class="metrics" aria-live="polite">
+            <div class="metric"><span>Toplam Tutar</span><strong id="avg-total">—</strong></div>
+            <div class="metric"><span>Ortalama Gün</span><strong id="avg-days">—</strong></div>
+            <div class="metric"><span>Ortalama Vade Tarihi</span><strong id="avg-date">—</strong></div>
+          </div>
+          <div id="avg-weekend-note" class="note-box" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sss" aria-labelledby="sss-baslik">
+      <h2 id="sss-baslik">Sıkça Sorulan Sorular</h2>
+      <details open>
+        <summary>Kredi ödeme günü hafta sonuna denk gelirse ne olur?</summary>
+        <p>Bankalar Cumartesi veya Pazar gününe denk gelen taksit vadelerini genellikle takip eden ilk iş gününe (Pazartesi) taşır. Vade Defteri, banka PDF'inizdeki gerçek tarihleri birebir korur; sabit taksit planlarında ise isteğe bağlı <strong>"Hafta sonunu Pazartesi'ye taşı"</strong> seçeneğini sunar.</p>
+      </details>
+      <details>
+        <summary>Belgelerim ve kredi bilgilerim bir sunucuya gönderiliyor mu?</summary>
+        <p>Hayır. Vade Defteri tamamen cihazınızda çalışır. Üçüncü taraf sunucu, API, reklam veya analitik araçları kullanılmaz. İsteğe bağlı iCloud Drive yedekleme yalnızca sizin onayınızla kendi iCloud hesabınıza kaydedilir.</p>
+      </details>
+      <details>
+        <summary>Fotoğraf yerine neden PDF ödeme planı öneriliyor?</summary>
+        <p>Banka mobil veya internet şubesinden indirilen PDF dosyalarındaki metin dijital olarak okunduğu için çok sayfalı planlarda bile yüksek doğruluk sağlar. Bulanık veya eksik okunan fotoğraflarda uygulama yanlış tarih oluşmaması için tahmin üretmez ve PDF yüklemenizi ister.</p>
+      </details>
+      <details>
+        <summary>Ücretsiz ve Premium sürüm arasındaki fark nedir?</summary>
+        <p>Ücretsiz sürümde 1 kredi/ödeme planı, temel takip, takvim etkinlikleri ve hatırlatıcılar yer alır. Premium abonelikle çoklu kredi/senet/fatura takibi, banka bazlı özetler, gecikme istatistikleri ve şifreli iCloud Drive yedekleme açılır.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-inner">
+        <div>
+          <strong style="color: var(--paper);">Vade Defteri</strong><br>
+          <span>iOS 26+ · Kredi, Senet ve Fatura Ödeme Takibi</span>
+        </div>
+        <div class="footer-links">
+          <a href="privacy.html">Gizlilik Politikası</a>
+          <a href="support.html">Destek ve Sorumluluk Reddi</a>
+        </div>
+      </div>
+      <p class="disclaimer">
+        Bilgilendirme: Bu sayfadaki hesaplayıcılar ve uygulama içi otomatik belge okuma yaklaşık sonuç verir. Tüm tutar ve vade tarihlerini resmi banka ödeme planınızla doğrulamak kullanıcının sorumluluğundadır. Vade Defteri yalnızca kişisel takip yardımcısıdır.
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const moneyFmt = new Intl.NumberFormat("tr-TR", {
+        style: "currency",
+        currency: "TRY",
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+      const dateFmt = new Intl.DateTimeFormat("tr-TR", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric"
+      });
+      const dayNameFmt = new Intl.DateTimeFormat("tr-TR", { weekday: "long" });
+
+      function toISODate(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return y + "-" + m + "-" + day;
+      }
+
+      function parseISODate(str) {
+        if (!str) return null;
+        const parts = str.split("-").map(Number);
+        if (parts.length !== 3 || parts.some(isNaN)) return null;
+        return new Date(parts[0], parts[1] - 1, parts[2], 9, 0, 0, 0);
+      }
+
+      function clampDateInMonth(year, monthIndex, day) {
+        const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+        return new Date(year, monthIndex, Math.min(Math.max(1, day), daysInMonth), 9, 0, 0, 0);
+      }
+
+      function shiftWeekend(date, enabled) {
+        if (!enabled) return date;
+        const wd = date.getDay(); // 0=Pazar, 6=Cumartesi
+        if (wd === 6) return new Date(date.getFullYear(), date.getMonth(), date.getDate() + 2, 9, 0, 0, 0);
+        if (wd === 0) return new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1, 9, 0, 0, 0);
+        return date;
+      }
+
+      // 1. Kredi Ödeme Planı Hesaplayıcı
+      const principalInput = document.getElementById("loan-principal");
+      const rateInput = document.getElementById("loan-rate");
+      const countInput = document.getElementById("loan-count");
+      const firstDateInput = document.getElementById("loan-first-date");
+      const shiftInput = document.getElementById("loan-shift-weekend");
+
+      const defaultFirst = new Date();
+      defaultFirst.setMonth(defaultFirst.getMonth() + 1);
+      defaultFirst.setDate(15);
+      firstDateInput.value = toISODate(defaultFirst);
+
+      function calculateLoan() {
+        const p = Number(principalInput.value);
+        const rPct = Number(rateInput.value);
+        const n = Math.min(240, Math.max(1, Math.round(Number(countInput.value) || 0)));
+        const first = parseISODate(firstDateInput.value) || defaultFirst;
+        const shift = shiftInput.checked;
+
+        if (!(p > 0) || !(rPct >= 0) || !(n >= 1)) {
+          document.getElementById("loan-monthly").textContent = "—";
+          document.getElementById("loan-total").textContent = "—";
+          document.getElementById("loan-interest").textContent = "—";
+          document.getElementById("loan-schedule-body").innerHTML = "";
+          return;
+        }
+
+        const r = rPct / 100;
+        const payment = r === 0 ? p / n : (p * r) / (1 - Math.pow(1 + r, -n));
+        const baseDay = first.getDate();
+        let balance = p;
+        let totalInterest = 0;
+        let totalPaid = 0;
+        const rows = [];
+
+        for (let i = 0; i < n; i++) {
+          const interest = balance * r;
+          let principalPart = payment - interest;
+          let actualPayment = payment;
+          if (i === n - 1 || principalPart > balance) {
+            principalPart = balance;
+            actualPayment = principalPart + interest;
+          }
+          balance = Math.max(0, balance - principalPart);
+          totalInterest += interest;
+          totalPaid += actualPayment;
+
+          const rawDue = i === 0
+            ? new Date(first.getFullYear(), first.getMonth(), first.getDate(), 9, 0, 0, 0)
+            : clampDateInMonth(first.getFullYear(), first.getMonth() + i, baseDay);
+          const due = i === 0 ? rawDue : shiftWeekend(rawDue, shift);
+
+          rows.push(
+            "<tr>" +
+              "<td>" + (i + 1) + "</td>" +
+              "<td>" + dateFmt.format(due) + "</td>" +
+              "<td class=\"num\">" + moneyFmt.format(actualPayment) + "</td>" +
+              "<td class=\"num\">" + moneyFmt.format(principalPart) + "</td>" +
+              "<td class=\"num\">" + moneyFmt.format(interest) + "</td>" +
+              "<td class=\"num\">" + moneyFmt.format(balance) + "</td>" +
+            "</tr>"
+          );
+        }
+
+        document.getElementById("loan-monthly").textContent = moneyFmt.format(payment);
+        document.getElementById("loan-total").textContent = moneyFmt.format(totalPaid);
+        document.getElementById("loan-interest").textContent = moneyFmt.format(totalInterest);
+        document.getElementById("loan-schedule-body").innerHTML = rows.join("");
+      }
+
+      [principalInput, rateInput, countInput, firstDateInput, shiftInput].forEach(function (el) {
+        el.addEventListener("input", calculateLoan);
+        el.addEventListener("change", calculateLoan);
+      });
+      calculateLoan();
+
+      // 2. Ortalama Vade Hesaplayıcı
+      const avgRowsContainer = document.getElementById("avg-rows");
+      const avgAddBtn = document.getElementById("avg-add");
+      const avgWeekendNote = document.getElementById("avg-weekend-note");
+
+      function addDaysISO(offset) {
+        const d = new Date();
+        d.setHours(9, 0, 0, 0);
+        d.setDate(d.getDate() + offset);
+        return toISODate(d);
+      }
+
+      function createAvgRow(amountVal, dateVal) {
+        const row = document.createElement("div");
+        row.className = "avg-row";
+
+        const amountLabel = document.createElement("label");
+        amountLabel.textContent = "Tutar (TL)";
+        const amountInput = document.createElement("input");
+        amountInput.type = "number";
+        amountInput.min = "0";
+        amountInput.step = "100";
+        amountInput.value = amountVal;
+        amountInput.className = "avg-amount";
+        amountLabel.appendChild(amountInput);
+
+        const dateLabel = document.createElement("label");
+        dateLabel.textContent = "Vade Tarihi";
+        const dateInput = document.createElement("input");
+        dateInput.type = "date";
+        dateInput.value = dateVal;
+        dateInput.className = "avg-date";
+        dateLabel.appendChild(dateInput);
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn btn-danger";
+        delBtn.textContent = "Sil";
+        delBtn.setAttribute("aria-label", "Satırı sil");
+
+        delBtn.addEventListener("click", function () {
+          if (avgRowsContainer.children.length > 1) {
+            row.remove();
+            calculateAverageMaturity();
+          }
+        });
+        [amountInput, dateInput].forEach(function (el) {
+          el.addEventListener("input", calculateAverageMaturity);
+          el.addEventListener("change", calculateAverageMaturity);
+        });
+
+        row.appendChild(amountLabel);
+        row.appendChild(dateLabel);
+        row.appendChild(delBtn);
+        avgRowsContainer.appendChild(row);
+      }
+
+      function calculateAverageMaturity() {
+        const today = new Date();
+        today.setHours(9, 0, 0, 0);
+        const msPerDay = 24 * 60 * 60 * 1000;
+
+        let totalAmount = 0;
+        let weightedDays = 0;
+        const rowEls = avgRowsContainer.querySelectorAll(".avg-row");
+        rowEls.forEach(function (row) {
+          const amt = Number(row.querySelector(".avg-amount").value);
+          const dt = parseISODate(row.querySelector(".avg-date").value);
+          if (amt > 0 && dt) {
+            const diffDays = (dt.getTime() - today.getTime()) / msPerDay;
+            totalAmount += amt;
+            weightedDays += amt * diffDays;
+          }
+        });
+
+        if (totalAmount <= 0) {
+          document.getElementById("avg-total").textContent = "—";
+          document.getElementById("avg-days").textContent = "—";
+          document.getElementById("avg-date").textContent = "—";
+          avgWeekendNote.hidden = true;
+          return;
+        }
+
+        const avgDays = Math.round(weightedDays / totalAmount);
+        const avgDate = new Date(today.getTime() + avgDays * msPerDay);
+        document.getElementById("avg-total").textContent = moneyFmt.format(totalAmount);
+        document.getElementById("avg-days").textContent = avgDays + " gün";
+        document.getElementById("avg-date").textContent = dateFmt.format(avgDate);
+
+        const wd = avgDate.getDay();
+        if (wd === 6 || wd === 0) {
+          const monday = shiftWeekend(avgDate, true);
+          avgWeekendNote.textContent = "Hesaplanan ortalama vade " + dayNameFmt.format(avgDate) + " gününe denk geliyor. Takip eden iş günü: " + dateFmt.format(monday) + ".";
+          avgWeekendNote.hidden = false;
+        } else {
+          avgWeekendNote.hidden = true;
+        }
+      }
+
+      avgAddBtn.addEventListener("click", function () {
+        createAvgRow("50000", addDaysISO(60));
+        calculateAverageMaturity();
+      });
+
+      createAvgRow("50000", addDaysISO(30));
+      createAvgRow("75000", addDaysISO(60));
+      createAvgRow("100000", addDaysISO(90));
+      calculateAverageMaturity();
+    })();
+  </script>
+</body>
+</html>
