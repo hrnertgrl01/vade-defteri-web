@@ -105,37 +105,40 @@
 
   <main class="container">
     <h1>Gizlilik Politikası</h1>
-    <p class="meta">Yürürlük Tarihi: 28 Aralık 2026 · Uygulama: Vade Defteri (iOS 26+)</p>
+    <p class="meta">Yürürlük Tarihi: 30 Aralık 2026 · Uygulama: Vade Defteri (iOS &amp; Android)</p>
 
     <div class="card">
-      <p style="margin: 0;"><strong>Özet:</strong> Vade Defteri hiçbir kişisel veriyi toplamaz, üçüncü taraf sunuculara göndermez, satmaz veya üçüncü şahıslarla paylaşmaz. Belge okuma, kayıt saklama ve şifreleme işlemleri tamamen kendi iPhone'unuzda gerçekleştirilir.</p>
+      <p style="margin: 0;"><strong>Özet:</strong> Vade Defteri hiçbir kişisel veriyi toplamaz, üçüncü taraf sunuculara göndermez, satmaz veya üçüncü şahıslarla paylaşmaz. Belge okuma, kayıt saklama ve şifreleme işlemleri tamamen kendi telefonunuzda gerçekleştirilir.</p>
     </div>
 
     <h2>1. Veri Toplama ve Üçüncü Taraf Paylaşımı</h2>
-    <p>Vade Defteri hesap açma gerektirmez. Uygulama içinde reklam ağı, izleme SDK'sı, çerez veya harici analitik servisi bulunmaz. App Store gizlilik etiketi <strong>"Veri Toplama Yok (Data Not Collected)"</strong> olarak beyan edilmiştir.</p>
+    <p>Vade Defteri hesap açma gerektirmez. Uygulama içinde reklam ağı, izleme SDK'sı, çerez veya harici analitik servisi bulunmaz. App Store ve Google Play Veri Güvenliği beyanı <strong>"Veri Toplama Yok / Veri Paylaşımı Yok"</strong> şeklindedir.</p>
 
     <h2>2. Cihaz İçi Belge Okuma ve Depolama</h2>
     <ul>
-      <li>Seçtiğiniz PDF ödeme planları, kredi ekstreleri, faturalar, senetler ve fotoğraflar yalnızca cihazınızın yerel işlem gücüyle okunur.</li>
+      <li>Seçtiğiniz PDF ödeme planları, kredi ekstreleri, faturalar, senetler ve fotoğraflar yalnızca cihazınızın yerel işlem gücüyle (iOS'ta Vision / Foundation Models, Android'de ML Kit cihaz içi OCR / PDFBox) okunur.</li>
       <li>Eklenen tüm kredi ve taksit kayıtları telefonunuzdaki yerel uygulama veritabanında saklanır.</li>
-      <li>Harici bir API veya bulut sunucusuyla iletişim kurulmaz.</li>
+      <li>Geliştiriciye ait bir sunucu, harici API veya bulut veritabanıyla iletişim kurulmaz.</li>
     </ul>
 
     <h2>3. İsteğe Bağlı Cihaz İzinleri</h2>
     <ul>
       <li><strong>Fotoğraflar ve Kamera:</strong> Yalnızca seçtiğiniz veya taradığınız belgeleri cihaz içinde okumak için kullanılır.</li>
-      <li><strong>Takvimler ve Anımsatıcılar:</strong> Yalnızca onayladığınız taksitler için Apple Takvim etkinlikleri ve Anımsatıcılar kayıtları oluşturmak ve güncellemek için kullanılır.</li>
+      <li><strong>Takvim ve Anımsatıcılar:</strong> Yalnızca onayladığınız taksitler için cihaz takvimi etkinlikleri ve hatırlatıcı kayıtları oluşturmak ve güncellemek için kullanılır.</li>
       <li><strong>Bildirimler:</strong> Yaklaşan ve geciken taksitler için yerel cihaz bildirimleri üretmek amacıyla kullanılır.</li>
-      <li><strong>Face ID / Touch ID:</strong> Uygulama kilidini etkinleştirdiğinizde erişimi cihaz içinde doğrulamak için kullanılır; biyometrik verileriniz uygulamayla paylaşılmaz.</li>
+      <li><strong>Biyometrik Kilit (Face ID / Touch ID / Parmak İzi / Yüz Tanıma):</strong> Uygulama kilidini etkinleştirdiğinizde erişimi cihaz içinde doğrulamak için kullanılır; biyometrik verileriniz uygulamayla paylaşılmaz.</li>
     </ul>
 
-    <h2>4. İsteğe Bağlı iCloud Drive Yedekleme</h2>
-    <p>Premium kullanıcılar yedek dosyalarını kendi onaylarıyla doğrudan kendi kişisel <strong>iCloud Drive</strong> alanlarına kaydedebilir ve geri yükleyebilir. Yedekleme sırasında parola belirlenirse dosya cihazınızda güçlü şifrelemeyle kilitlenir. Geliştirici bu dosyalara veya parolalara erişemez.</p>
+    <h2>4. İsteğe Bağlı Şifreli Yedekleme (iCloud Drive / Google Drive / Dosyalar)</h2>
+    <p>Premium kullanıcılar yedek dosyalarını kendi onaylarıyla doğrudan kendi kişisel bulut veya cihaz depolama alanlarına (iOS'ta <strong>iCloud Drive</strong>, Android'de <strong>Google Drive veya Dosyalar</strong>) kaydedebilir ve geri yükleyebilir. Yedekleme sırasında parola belirlenirse dosya cihazınızda <strong>PBKDF2-HMAC-SHA256 + AES-256-GCM</strong> şifrelemeyle kilitlenir. Geliştirici bu dosyalara veya parolalara erişemez.</p>
 
     <h2>5. Abonelikler ve Ödemeler</h2>
-    <p>Premium abonelik işlemleri tamamen Apple App Store üzerinden yürütülür. Ödeme ve kart bilgileriniz geliştirici tarafından görülmez veya saklanmaz.</p>
+    <p>Premium abonelik işlemleri tamamen Apple App Store veya Google Play Billing üzerinden yürütülür. Ödeme ve kart bilgileriniz geliştirici tarafından görülmez veya saklanmaz.</p>
 
-    <h2>6. İletişim</h2>
+    <h2>6. Veri Silme</h2>
+    <p>Uygulama verileri yalnızca cihazınızda tutulduğu için herhangi bir krediyi uygulama içinden silebilir veya uygulamayı kaldırarak tüm yerel verileri kalıcı olarak temizleyebilirsiniz.</p>
+
+    <h2>7. İletişim</h2>
     <p>Gizlilik politikamızla ilgili sorularınız için <a href="support.html">Destek</a> sayfasındaki iletişim kanalından bize ulaşabilirsiniz.</p>
   </main>
 
